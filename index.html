@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>万能单位换算器 - 在线单位换算</title>
+<style>
+/* ============================================
+   CSS Variables & Reset
+   ============================================ */
+:root {
+  --primary: #4F46E5;
+  --primary-light: #6366F1;
+  --primary-dark: #3730A3;
+  --sidebar-bg: #1E1B4B;
+  --sidebar-hover: #312E81;
+  --sidebar-active: #4338CA;
+  --bg: #F1F5F9;
+  --card-bg: #FFFFFF;
+  --text: #1E293B;
+  --text-secondary: #64748B;
+  --text-light: #94A3B8;
+  --border: #E2E8F0;
+  --input-bg: #F8FAFC;
+  --input-focus: #EEF2FF;
+  --accent: #10B981;
+  --danger: #EF4444;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,.05);
+  --shadow: 0 4px 6px -1px rgba(0,0,0,.1), 0 2px 4px -2px rgba(0,0,0,.1);
+  --shadow-lg: 0 10px 25px rgba(0,0,0,.1);
+  --radius: 16px;
+  --radius-sm: 10px;
+  --radius-xs: 6px;
+  --transition: 0.2s ease;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { font-size: 16px; scroll-behavior: smooth; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ============================================
+   Sidebar
+   ============================================ */
+.sidebar {
+  width: 260px;
+  min-width: 260px;
+  background: var(--sidebar-bg);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  z-index: 100;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,.2) transparent;
+  transition: transform var(--transition);
+}
+
+.sidebar::-webkit-scrollbar { width: 4px; }
+.sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,.2); border-radius: 4px; }
+
+.sidebar-header {
+  padding: 28px 24px 20px;
+  border-bottom: 1px solid rgba(255,255,255,.1);
+  flex-shrink: 0;
+}
+
+.sidebar-header .logo {
+  font-size: 1.25rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  letter-spacing: 0.5px;
+}
+
+.sidebar-header .logo-icon {
+  width: 38px; height: 38px;
+  background: var(--primary);
+  border-radius: var(--radius-xs);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+}
+
+.sidebar-header .subtitle {
+  font-size: 0.75rem;
+  color: rgba(255,255,255,.5);
+  margin-top: 4px;
+  margin-left: 48px;
+}
+
+.sidebar-nav {
+  flex: 1;
+  padding: 12px 0;
+}
+
+.sidebar-nav .nav-cat {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 11px 24px;
+  border: none;
+  background: transparent;
+  color: rgba(255,255,255,.7);
+  font-size: 0.925rem;
+  cursor: pointer;
+  transition: all var(--transition);
+  text-align: left;
+  font-family: inherit;
+  position: relative;
+}
+
+.sidebar-nav .nav-cat:hover {
+  background: var(--sidebar-hover);
+  color: #fff;
+}
+
+.sidebar-nav .nav-cat.active {
+  background: rgba(99,102,241,.2);
+  color: #fff;
+  font-weight: 600;
+}
+
+.sidebar-nav .nav-cat.active::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 8px; bottom: 8px;
+  width: 3px;
+  background: var(--primary-light);
+  border-radius: 0 3px 3px 0;
+}
+
+.sidebar-nav .nav-icon { font-size: 1.2rem; width: 24px; text-align: center; }
+
+.sidebar-footer {
+  padding: 16px 24px;
+  border-top: 1px solid rgba(255,255,255,.1);
+  font-size: 0.7rem;
+  color: rgba(255,255,255,.35);
+  flex-shrink: 0;
+}
+
+/* ============================================
+   Mobile toggle
+   ============================================ */
+.mobile-header {
+  display: none;
+  position: fixed; top: 0; left: 0; right: 0; z-index: 99;
+  background: var(--sidebar-bg);
+  padding: 12px 16px;
+  align-items: center;
+  gap: 12px;
+  color: #fff;
+}
+
+.mobile-header .menu-btn {
+  background: none; border: none; color: #fff; font-size: 1.5rem;
+  cursor: pointer; width: 36px; height: 36px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: var(--radius-xs);
+}
+
+.mobile-header .menu-btn:hover { background: var(--sidebar-hover); }
+
+.mobile-header .title {
+  font-weight: 700; font-size: 1.05rem;
+  display: flex; align-items: center; gap: 8px;
+}
+
+/* ============================================
+   Main content
+   ============================================ */
+.main {
+  margin-left: 260px;
+  flex: 1;
+  padding: 32px 36px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.container {
+  max-width: 800px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* Category Title */
+.cat-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cat-desc {
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  margin-bottom: 24px;
+}
+
+/* ============================================
+   Converter Card
+   ============================================ */
+.converter-card {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  padding: 28px 32px;
+  box-shadow: var(--shadow);
+  margin-bottom: 24px;
+}
+
+.converter-row {
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+  margin-bottom: 16px;
+  position: relative;
+}
+
+.converter-row .input-group {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.converter-row .input-group label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.converter-row .input-group input {
+  width: 100%;
+  padding: 14px 16px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 1.3rem;
+  font-weight: 600;
+  background: var(--input-bg);
+  color: var(--text);
+  transition: all var(--transition);
+  font-family: inherit;
+  outline: none;
+}
+
+.converter-row .input-group input:focus {
+  border-color: var(--primary-light);
+  background: var(--input-focus);
+  box-shadow: 0 0 0 3px rgba(79,70,229,.1);
+}
+
+.converter-row .input-group input.result-input {
+  background: #F0FDF4;
+  border-color: #86EFAC;
+  color: #166534;
+}
+
+.converter-row .input-group select {
+  width: 100%;
+  padding: 12px 14px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 0.95rem;
+  font-weight: 500;
+  background: var(--input-bg);
+  color: var(--text);
+  cursor: pointer;
+  transition: all var(--transition);
+  font-family: inherit;
+  outline: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M6 8L1 3h10z' fill='%2364748B'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  padding-right: 36px;
+}
+
+.converter-row .input-group select:focus {
+  border-color: var(--primary-light);
+  box-shadow: 0 0 0 3px rgba(79,70,229,.1);
+}
+
+/* Swap button */
+.swap-area {
+  display: flex;
+  justify-content: center;
+  margin: 4px 0 16px;
+}
+
+.swap-btn {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  background: var(--card-bg);
+  cursor: pointer;
+  font-size: 1.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--transition);
+  color: var(--primary);
+  position: relative;
+  z-index: 1;
+}
+
+.swap-btn:hover {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+  transform: rotate(180deg);
+  box-shadow: 0 4px 12px rgba(79,70,229,.3);
+}
+
+/* Temp extra input for humidity */
+.temp-extra {
+  display: none;
+  margin-bottom: 16px;
+}
+
+.temp-extra.visible { display: block; }
+
+.temp-extra .input-group label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.temp-extra .input-group input {
+  width: 100%;
+  padding: 12px 16px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 1.1rem;
+  font-weight: 600;
+  background: var(--input-bg);
+  color: var(--text);
+  transition: all var(--transition);
+  font-family: inherit;
+  outline: none;
+}
+
+.temp-extra .input-group input:focus {
+  border-color: var(--primary-light);
+  box-shadow: 0 0 0 3px rgba(79,70,229,.1);
+}
+
+/* Info note */
+.info-note {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  background: #FFF7ED;
+  border: 1px solid #FED7AA;
+  border-radius: var(--radius-xs);
+  padding: 8px 14px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.info-note.hidden { display: none; }
+
+/* ============================================
+   Quick Reference
+   ============================================ */
+.quick-ref {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  padding: 24px 32px;
+  box-shadow: var(--shadow);
+}
+
+.quick-ref h3 {
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 16px;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.quick-ref table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.quick-ref table th {
+  text-align: left;
+  padding: 8px 4px;
+  border-bottom: 2px solid var(--border);
+  color: var(--text-secondary);
+  font-weight: 600;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.quick-ref table td {
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  font-family: "SF Mono", "Fira Code", "Consolas", monospace;
+  font-size: 0.875rem;
+}
+
+.quick-ref table tr:hover td {
+  background: #F8FAFC;
+}
+
+/* ============================================
+   Loading / Error
+   ============================================ */
+.api-status {
+  font-size: 0.8rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-weight: 500;
+}
+
+.api-status.loading { background: #FEF3C7; color: #92400E; }
+.api-status.success { background: #DCFCE7; color: #166534; }
+.api-status.error { background: #FEE2E2; color: #991B1B; }
+
+.spinner {
+  display: inline-block;
+  width: 12px; height: 12px;
+  border: 2px solid transparent;
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: spin .6s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ============================================
+   Responsive
+   ============================================ */
+@media (max-width: 900px) {
+  .sidebar {
+    transform: translateX(-100%);
+    width: 280px; min-width: 280px;
+  }
+  .sidebar.open { transform: translateX(0); }
+
+  .mobile-header { display: flex; }
+
+  .main {
+    margin-left: 0;
+    padding: 72px 16px 24px;
+  }
+
+  .converter-card, .quick-ref { padding: 20px 16px; }
+  .converter-row { flex-direction: column; gap: 10px; }
+  .cat-title { font-size: 1.25rem; }
+}
+
+.sidebar-overlay {
+  display: none;
+  position: fixed; inset: 0; z-index: 98;
+  background: rgba(0,0,0,.4);
+}
+
+.sidebar-overlay.visible { display: block; }
+
+@media (min-width: 901px) {
+  .sidebar-overlay.visible { display: none; }
+}
+
+/* ============================================
+   Animations
+   ============================================ */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.fade-in { animation: fadeIn .3s ease; }
+</style>
+</head>
+<body>
+
+<!-- Mobile Header -->
+<header class="mobile-header">
+  <button class="menu-btn" id="menuBtn" aria-label="菜单">☰</button>
+  <span class="title"><span class="logo-icon" style="display:inline-flex;width:28px;height:28px;background:var(--primary);border-radius:6px;align-items:center;justify-content:center;font-size:.9rem;">🔄</span>万能单位换算器</span>
+</header>
+
+<!-- Sidebar Overlay (mobile) -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<!-- Sidebar -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="logo">
+      <span class="logo-icon">🔄</span>万能单位换算器
+    </div>
+    <div class="subtitle">涵盖日常13大类单位换算</div>
+  </div>
+  <nav class="sidebar-nav" id="sidebarNav">
+    <!-- Populated by JS -->
+  </nav>
+  <div class="sidebar-footer">
+    &copy; 2026 万能单位换算器 · 数据仅供参考
+  </div>
+</aside>
+
+<!-- Main Content -->
+<main class="main" id="mainContent">
+  <div class="container">
+    <h2 class="cat-title" id="catTitle">📏 长度换算</h2>
+    <p class="cat-desc" id="catDesc">快速换算各种长度单位</p>
+
+    <!-- Converter Card -->
+    <div class="converter-card fade-in">
+      <div id="apiStatusArea"></div>
+
+      <!-- Extra temp input for humidity -->
+      <div class="temp-extra" id="tempExtra">
+        <div class="input-group">
+          <label>🌡️ 当前温度（摄氏度）</label>
+          <input type="number" id="tempInput" value="25" step="0.1" placeholder="输入温度 °C">
+        </div>
+        <div class="info-note" id="humidityNote">💡 湿度换算需要温度参数，结果依赖 Magnus 公式计算。</div>
+      </div>
+
+      <div class="converter-row">
+        <div class="input-group">
+          <label>数值</label>
+          <input type="number" id="fromValue" value="1" step="any" placeholder="输入数值">
+        </div>
+        <div class="input-group">
+          <label>从单位</label>
+          <select id="fromUnit"></select>
+        </div>
+      </div>
+
+      <div class="swap-area">
+        <button class="swap-btn" id="swapBtn" title="交换单位">⇅</button>
+      </div>
+
+      <div class="converter-row">
+        <div class="input-group">
+          <label>换算结果</label>
+          <input type="text" id="toValue" class="result-input" readonly placeholder="结果">
+        </div>
+        <div class="input-group">
+          <label>到单位</label>
+          <select id="toUnit"></select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Reference -->
+    <div class="quick-ref fade-in" id="quickRef">
+      <h3>📋 常用换算参考</h3>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead><tr><th>从</th><th>到</th><th>换算关系</th></tr></thead>
+          <tbody id="quickRefBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+/* ============================================
+   Data: 13 Categories with Units
+   ============================================ */
+const CATEGORIES = [
+  {
+    id: 'length', icon: '📏', name: '长度',
+    desc: '快速换算各种长度单位',
+    baseUnit: 'm',
+    units: [
+      { id: 'km', name: '千米', symbol: 'km', factor: 1000 },
+      { id: 'm', name: '米', symbol: 'm', factor: 1 },
+      { id: 'cm', name: '厘米', symbol: 'cm', factor: 0.01 },
+      { id: 'mm', name: '毫米', symbol: 'mm', factor: 0.001 },
+      { id: 'um', name: '微米', symbol: 'µm', factor: 0.000001 },
+      { id: 'nm', name: '纳米', symbol: 'nm', factor: 1e-9 },
+      { id: 'mi', name: '英里', symbol: 'mi', factor: 1609.344 },
+      { id: 'yd', name: '码', symbol: 'yd', factor: 0.9144 },
+      { id: 'ft', name: '英尺', symbol: 'ft', factor: 0.3048 },
+      { id: 'in', name: '英寸', symbol: 'in', factor: 0.0254 },
+      { id: 'nmi', name: '海里', symbol: 'nmi', factor: 1852 },
+    ],
+    refs: [
+      ['1 km', '1000 m', ''],
+      ['1 mi', '1.609 km', ''],
+      ['1 ft', '30.48 cm', ''],
+      ['1 in', '2.54 cm', ''],
+      ['1 nmi', '1.852 km', ''],
+      ['1 m', '3.281 ft', ''],
+    ]
+  },
+  {
+    id: 'area', icon: '📐', name: '面积',
+    desc: '平方米、平方公里、公顷、亩、英亩等面积单位换算',
+    baseUnit: 'm2',
+    units: [
+      { id: 'km2', name: '平方千米', symbol: 'km²', factor: 1e6 },
+      { id: 'ha', name: '公顷', symbol: 'ha', factor: 10000 },
+      { id: 'mu', name: '亩', symbol: '亩', factor: 666.6667 },
+      { id: 'm2', name: '平方米', symbol: 'm²', factor: 1 },
+      { id: 'ac', name: '英亩', symbol: 'ac', factor: 4046.856 },
+      { id: 'ft2', name: '平方英尺', symbol: 'ft²', factor: 0.092903 },
+      { id: 'in2', name: '平方英寸', symbol: 'in²', factor: 0.00064516 },
+      { id: 'cm2', name: '平方厘米', symbol: 'cm²', factor: 0.0001 },
+    ],
+    refs: [
+      ['1 km²', '100 公顷', ''],
+      ['1 ha', '15 亩', ''],
+      ['1 亩', '666.67 m²', ''],
+      ['1 ac', '4046.86 m²', ''],
+      ['1 m²', '10.764 ft²', ''],
+    ]
+  },
+  {
+    id: 'volume', icon: '🧊', name: '体积/容积',
+    desc: '升、毫升、立方米、加仑、杯等容积单位换算',
+    baseUnit: 'L',
+    units: [
+      { id: 'm3', name: '立方米', symbol: 'm³', factor: 1000 },
+      { id: 'L', name: '升', symbol: 'L', factor: 1 },
+      { id: 'mL', name: '毫升', symbol: 'mL', factor: 0.001 },
+      { id: 'cm3', name: '立方厘米', symbol: 'cm³', factor: 0.001 },
+      { id: 'gal', name: '加仑(美)', symbol: 'gal', factor: 3.78541 },
+      { id: 'qt', name: '夸脱(美)', symbol: 'qt', factor: 0.946353 },
+      { id: 'pt', name: '品脱(美)', symbol: 'pt', factor: 0.473176 },
+      { id: 'cup', name: '杯(美)', symbol: 'cup', factor: 0.236588 },
+      { id: 'tbsp', name: '汤匙(美)', symbol: 'tbsp', factor: 0.0147868 },
+      { id: 'tsp', name: '茶匙(美)', symbol: 'tsp', factor: 0.00492892 },
+    ],
+    refs: [
+      ['1 L', '1000 mL', ''],
+      ['1 m³', '1000 L', ''],
+      ['1 gal', '3.785 L', ''],
+      ['1 cup', '236.6 mL', ''],
+      ['1 tbsp', '15 mL', ''],
+      ['1 tsp', '5 mL', ''],
+    ]
+  },
+  {
+    id: 'mass', icon: '⚖️', name: '质量/重量',
+    desc: '千克、克、吨、磅、斤等重量单位换算',
+    baseUnit: 'kg',
+    units: [
+      { id: 't', name: '吨', symbol: 't', factor: 1000 },
+      { id: 'kg', name: '千克', symbol: 'kg', factor: 1 },
+      { id: 'g', name: '克', symbol: 'g', factor: 0.001 },
+      { id: 'mg', name: '毫克', symbol: 'mg', factor: 0.000001 },
+      { id: 'jin', name: '斤', symbol: '斤', factor: 0.5 },
+      { id: 'liang', name: '两', symbol: '两', factor: 0.05 },
+      { id: 'lb', name: '磅', symbol: 'lb', factor: 0.453592 },
+      { id: 'oz', name: '盎司', symbol: 'oz', factor: 0.0283495 },
+    ],
+    refs: [
+      ['1 t', '1000 kg', ''],
+      ['1 kg', '2 斤 = 1000 g', ''],
+      ['1 斤', '500 g = 10 两', ''],
+      ['1 lb', '453.6 g ≈ 0.907 斤', ''],
+      ['1 oz', '28.35 g', ''],
+    ]
+  },
+  {
+    id: 'temperature', icon: '🌡️', name: '温度',
+    desc: '摄氏度、华氏度、开尔文温度单位换算',
+    baseUnit: 'C',
+    units: [
+      { id: 'C', name: '摄氏度', symbol: '°C', factor: null },
+      { id: 'F', name: '华氏度', symbol: '°F', factor: null },
+      { id: 'K', name: '开尔文', symbol: 'K', factor: null },
+    ],
+    refs: [
+      ['0 °C', '32 °F = 273.15 K', '水的冰点'],
+      ['100 °C', '212 °F = 373.15 K', '水的沸点'],
+      ['-40 °C', '-40 °F', '两标度相等'],
+      ['37 °C', '98.6 °F', '人体体温'],
+      ['20 °C', '68 °F', '室温'],
+    ]
+  },
+  {
+    id: 'speed', icon: '🚗', name: '速度',
+    desc: '千米/小时、米/秒、英里/小时、节等速度单位换算',
+    baseUnit: 'ms',
+    units: [
+      { id: 'ms', name: '米/秒', symbol: 'm/s', factor: 1 },
+      { id: 'kmh', name: '千米/小时', symbol: 'km/h', factor: 0.277778 },
+      { id: 'mph', name: '英里/小时', symbol: 'mph', factor: 0.44704 },
+      { id: 'kn', name: '节', symbol: 'kn', factor: 0.514444 },
+      { id: 'ma', name: '马赫', symbol: 'Ma', factor: 340.3 },
+    ],
+    refs: [
+      ['1 m/s', '3.6 km/h', ''],
+      ['1 km/h', '0.621 mph', ''],
+      ['100 km/h', '27.78 m/s', ''],
+      ['1 kn', '1.852 km/h', ''],
+      ['1 Ma', '1225 km/h', '海平面15°C'],
+    ]
+  },
+  {
+    id: 'pressure', icon: '💨', name: '压力',
+    desc: '帕斯卡、巴、大气压、毫米汞柱、PSI等压力单位换算',
+    baseUnit: 'Pa',
+    units: [
+      { id: 'Pa', name: '帕斯卡', symbol: 'Pa', factor: 1 },
+      { id: 'kPa', name: '千帕', symbol: 'kPa', factor: 1000 },
+      { id: 'bar', name: '巴', symbol: 'bar', factor: 100000 },
+      { id: 'atm', name: '标准大气压', symbol: 'atm', factor: 101325 },
+      { id: 'mmHg', name: '毫米汞柱', symbol: 'mmHg', factor: 133.322 },
+      { id: 'psi', name: '磅/平方英寸', symbol: 'psi', factor: 6894.76 },
+    ],
+    refs: [
+      ['1 atm', '101.325 kPa = 760 mmHg', '标准大气压'],
+      ['1 bar', '100 kPa ≈ 0.987 atm', ''],
+      ['1 psi', '6.895 kPa', ''],
+      ['1 mmHg', '133.322 Pa', ''],
+    ]
+  },
+  {
+    id: 'energy', icon: '⚡', name: '能量',
+    desc: '焦耳、千卡、千瓦时等能量单位换算',
+    baseUnit: 'J',
+    units: [
+      { id: 'kJ', name: '千焦', symbol: 'kJ', factor: 1000 },
+      { id: 'J', name: '焦耳', symbol: 'J', factor: 1 },
+      { id: 'cal', name: '卡路里', symbol: 'cal', factor: 4.184 },
+      { id: 'kcal', name: '千卡(大卡)', symbol: 'kcal', factor: 4184 },
+      { id: 'kWh', name: '千瓦时(度)', symbol: 'kWh', factor: 3600000 },
+    ],
+    refs: [
+      ['1 kcal', '4.184 kJ = 4184 J', ''],
+      ['1 kWh', '3.6 MJ = 860 kcal', '1度电'],
+      ['1 cal', '4.184 J', ''],
+      ['2000 kcal', '≈ 8.37 MJ', '每日推荐摄入'],
+    ]
+  },
+  {
+    id: 'power', icon: '🔌', name: '功率',
+    desc: '瓦特、千瓦、马力等功率单位换算',
+    baseUnit: 'W',
+    units: [
+      { id: 'kW', name: '千瓦', symbol: 'kW', factor: 1000 },
+      { id: 'W', name: '瓦特', symbol: 'W', factor: 1 },
+      { id: 'hp', name: '马力(米制)', symbol: 'hp', factor: 735.499 },
+      { id: 'bhp', name: '英制马力', symbol: 'bhp', factor: 745.7 },
+    ],
+    refs: [
+      ['1 kW', '1.36 hp = 1000 W', ''],
+      ['1 hp', '735.5 W ≈ 0.735 kW', '米制马力'],
+      ['1 bhp', '745.7 W', '英制马力'],
+    ]
+  },
+  {
+    id: 'data', icon: '💾', name: '数据存储',
+    desc: '比特、字节、KB、MB、GB、TB等数据单位换算',
+    baseUnit: 'B',
+    units: [
+      { id: 'bit', name: '比特', symbol: 'bit', factor: 0.125 },
+      { id: 'B', name: '字节', symbol: 'B', factor: 1 },
+      { id: 'KB', name: '千字节', symbol: 'KB', factor: 1024 },
+      { id: 'MB', name: '兆字节', symbol: 'MB', factor: 1048576 },
+      { id: 'GB', name: '吉字节', symbol: 'GB', factor: 1073741824 },
+      { id: 'TB', name: '太字节', symbol: 'TB', factor: 1099511627776 },
+      { id: 'PB', name: '拍字节', symbol: 'PB', factor: 1125899906842624 },
+    ],
+    refs: [
+      ['1 B', '8 bit', ''],
+      ['1 KB', '1024 B', ''],
+      ['1 MB', '1024 KB', ''],
+      ['1 GB', '1024 MB', ''],
+      ['1 TB', '1024 GB', ''],
+    ]
+  },
+  {
+    id: 'currency', icon: '💰', name: '货币汇率',
+    desc: '人民币、美元、欧元、日元等主要货币实时汇率换算',
+    baseUnit: 'CNY',
+    units: [
+      { id: 'CNY', name: '人民币', symbol: '¥ CNY', factor: null },
+      { id: 'USD', name: '美元', symbol: '$ USD', factor: null },
+      { id: 'EUR', name: '欧元', symbol: '€ EUR', factor: null },
+      { id: 'JPY', name: '日元', symbol: '¥ JPY', factor: null },
+      { id: 'GBP', name: '英镑', symbol: '£ GBP', factor: null },
+      { id: 'KRW', name: '韩元', symbol: '₩ KRW', factor: null },
+      { id: 'HKD', name: '港币', symbol: 'HK$', factor: null },
+      { id: 'AUD', name: '澳元', symbol: 'A$', factor: null },
+      { id: 'CAD', name: '加元', symbol: 'C$', factor: null },
+      { id: 'SGD', name: '新加坡元', symbol: 'S$', factor: null },
+    ],
+    refs: [],
+    isCurrency: true,
+  },
+  {
+    id: 'time', icon: '⏱️', name: '时间',
+    desc: '秒、分、时、天、周、月、年等时间单位换算',
+    baseUnit: 's',
+    units: [
+      { id: 'yr', name: '年(365天)', symbol: '年', factor: 31536000 },
+      { id: 'mon', name: '月(30天)', symbol: '月', factor: 2592000 },
+      { id: 'wk', name: '周', symbol: '周', factor: 604800 },
+      { id: 'day', name: '天', symbol: '天', factor: 86400 },
+      { id: 'hr', name: '小时', symbol: '时', factor: 3600 },
+      { id: 'min', name: '分钟', symbol: '分', factor: 60 },
+      { id: 's', name: '秒', symbol: '秒', factor: 1 },
+      { id: 'ms_t', name: '毫秒', symbol: '毫秒', factor: 0.001 },
+    ],
+    refs: [
+      ['1 天', '24 时 = 1440 分', ''],
+      ['1 周', '7 天 = 168 时', ''],
+      ['1 年', '365 天 ≈ 8760 时', ''],
+      ['1 时', '3600 秒', ''],
+    ]
+  },
+  {
+    id: 'humidity', icon: '💧', name: '湿度',
+    desc: '相对湿度、绝对湿度、露点温度换算（需温度参数）',
+    baseUnit: 'RH',
+    isHumidity: true,
+    units: [
+      { id: 'RH', name: '相对湿度', symbol: '%', factor: null },
+      { id: 'AH', name: '绝对湿度', symbol: 'g/m³', factor: null },
+      { id: 'DP', name: '露点温度', symbol: '°C', factor: null },
+    ],
+    refs: [
+      ['25°C, 50%RH', '露点 ≈ 13.9°C', '绝对湿度 ≈ 11.5 g/m³'],
+      ['30°C, 70%RH', '露点 ≈ 24.1°C', '绝对湿度 ≈ 21.3 g/m³'],
+      ['20°C, 100%RH', '露点 = 20°C', '绝对湿度 ≈ 17.3 g/m³'],
+    ]
+  }
+];
+
+// Build lookup
+const catMap = {};
+CATEGORIES.forEach(c => { catMap[c.id] = c; });
+
+/* ============================================
+   State
+   ============================================ */
+let state = {
+  categoryId: localStorage.getItem('lastCategory') || 'length',
+  fromUnit: 'm',
+  toUnit: 'cm',
+  fromValue: '1',
+  currencyRates: null,  // {CNY: 1, USD: 0.14, ...}
+  ratesLoaded: false,
+  ratesTime: null,
+};
+
+/* ============================================
+   DOM refs
+   ============================================ */
+const $ = (sel) => document.querySelector(sel);
+const $$ = (sel) => document.querySelectorAll(sel);
+
+const dom = {
+  sidebar: $('#sidebar'),
+  sidebarNav: $('#sidebarNav'),
+  sidebarOverlay: $('#sidebarOverlay'),
+  menuBtn: $('#menuBtn'),
+  catTitle: $('#catTitle'),
+  catDesc: $('#catDesc'),
+  fromValue: $('#fromValue'),
+  fromUnit: $('#fromUnit'),
+  toUnit: $('#toUnit'),
+  toValue: $('#toValue'),
+  swapBtn: $('#swapBtn'),
+  quickRefBody: $('#quickRefBody'),
+  tempExtra: $('#tempExtra'),
+  tempInput: $('#tempInput'),
+  apiStatusArea: $('#apiStatusArea'),
+};
+
+/* ============================================
+   Conversion Engine
+   ============================================ */
+function convertTemperature(value, from, to) {
+  // Convert to Celsius first
+  let celsius;
+  if (from === 'C') celsius = value;
+  else if (from === 'F') celsius = (value - 32) * 5 / 9;
+  else if (from === 'K') celsius = value - 273.15;
+
+  if (to === 'C') return celsius;
+  if (to === 'F') return celsius * 9 / 5 + 32;
+  if (to === 'K') return celsius + 273.15;
+  return value;
+}
+
+// Magnus formula: saturation vapor pressure in hPa
+function saturationVaporPressure(tempC) {
+  return 6.112 * Math.exp(17.67 * tempC / (tempC + 243.5));
+}
+
+function calcDewPoint(tempC, rh) {
+  const es = saturationVaporPressure(tempC);
+  const ea = es * rh / 100;
+  const gamma = Math.log(ea / 6.112);
+  return 243.5 * gamma / (17.67 - gamma);
+}
+
+function calcAbsoluteHumidity(tempC, rh) {
+  const es = saturationVaporPressure(tempC);
+  const ea = es * rh / 100;
+  return 216.7 * ea / (tempC + 273.15);
+}
+
+function calcRHFromDewPoint(tempC, dp) {
+  const es = saturationVaporPressure(tempC);
+  const ed = saturationVaporPressure(dp);
+  return Math.min(100, Math.max(0, ed / es * 100));
+}
+
+function calcRHFromAH(tempC, ah) {
+  const es = saturationVaporPressure(tempC);
+  const ea = ah * (tempC + 273.15) / 216.7;
+  return Math.min(100, Math.max(0, ea / es * 100));
+}
+
+function convertHumidity(input, fromUnit, toUnit, tempC) {
+  if (fromUnit === toUnit) return input;
+
+  if (fromUnit === 'RH') {
+    const rh = input;
+    if (toUnit === 'DP') return calcDewPoint(tempC, rh);
+    if (toUnit === 'AH') return calcAbsoluteHumidity(tempC, rh);
+  }
+
+  if (fromUnit === 'DP') {
+    const rh = calcRHFromDewPoint(tempC, input);
+    if (toUnit === 'RH') return rh;
+    if (toUnit === 'AH') return calcAbsoluteHumidity(tempC, rh);
+  }
+
+  if (fromUnit === 'AH') {
+    const rh = calcRHFromAH(tempC, input);
+    if (toUnit === 'RH') return rh;
+    if (toUnit === 'DP') return calcDewPoint(tempC, rh);
+  }
+
+  return null;
+}
+
+function convert(value, fromUnit, toUnit) {
+  const cat = catMap[state.categoryId];
+  if (!cat) return null;
+
+  // Temperature
+  if (cat.id === 'temperature') {
+    return convertTemperature(value, fromUnit, toUnit);
+  }
+
+  // Currency
+  if (cat.isCurrency && state.ratesLoaded) {
+    const rates = state.currencyRates;
+    if (rates && rates[fromUnit] && rates[toUnit]) {
+      return value * rates[toUnit] / rates[fromUnit];
+    }
+    return null;
+  }
+
+  // Humidity
+  if (cat.isHumidity) {
+    const tempC = parseFloat(dom.tempInput.value) || 25;
+    return convertHumidity(value, fromUnit, toUnit, tempC);
+  }
+
+  // Linear conversion
+  const fromU = cat.units.find(u => u.id === fromUnit);
+  const toU = cat.units.find(u => u.id === toUnit);
+  if (!fromU || !toU || fromU.factor == null || toU.factor == null) return null;
+
+  const baseValue = value * fromU.factor;
+  return baseValue / toU.factor;
+}
+
+function formatResult(val) {
+  if (val === null || val === undefined || isNaN(val)) return '—';
+  if (val === 0) return '0';
+  const absVal = Math.abs(val);
+  if (absVal >= 1e12 || (absVal < 1e-9 && absVal > 0)) return val.toExponential(8);
+  if (absVal >= 1) {
+    // Show up to 10 significant digits, trim trailing zeros
+    return parseFloat(val.toPrecision(10)).toString();
+  }
+  // Small numbers: show appropriate decimals
+  return parseFloat(val.toPrecision(10)).toString();
+}
+
+/* ============================================
+   UI Update
+   ============================================ */
+function populateUnitSelects() {
+  const cat = catMap[state.categoryId];
+  dom.fromUnit.innerHTML = '';
+  dom.toUnit.innerHTML = '';
+
+  cat.units.forEach(u => {
+    const optFrom = document.createElement('option');
+    optFrom.value = u.id;
+    optFrom.textContent = u.symbol + ' - ' + u.name;
+    dom.fromUnit.appendChild(optFrom);
+
+    const optTo = document.createElement('option');
+    optTo.value = u.id;
+    optTo.textContent = u.symbol + ' - ' + u.name;
+    dom.toUnit.appendChild(optTo);
+  });
+
+  // Restore or default
+  if (cat.units.find(u => u.id === state.fromUnit)) {
+    dom.fromUnit.value = state.fromUnit;
+  } else {
+    state.fromUnit = cat.units[0].id;
+    dom.fromUnit.value = state.fromUnit;
+  }
+
+  if (cat.units.find(u => u.id === state.toUnit)) {
+    dom.toUnit.value = state.toUnit;
+  } else {
+    const idx = Math.min(2, cat.units.length - 1);
+    state.toUnit = cat.units[idx].id;
+    dom.toUnit.value = state.toUnit;
+  }
+}
+
+function performConversion() {
+  const val = parseFloat(dom.fromValue.value);
+  if (isNaN(val)) {
+    dom.toValue.value = '';
+    return;
+  }
+  const result = convert(val, state.fromUnit, state.toUnit);
+
+  // Currency rates not yet loaded (should be rare with static fallback)
+  if (catMap[state.categoryId].isCurrency && !state.ratesLoaded) {
+    dom.toValue.value = '加载中...';
+    return;
+  }
+
+  dom.toValue.value = formatResult(result);
+}
+
+function updateQuickRefs() {
+  const cat = catMap[state.categoryId];
+  dom.quickRefBody.innerHTML = '';
+
+  const refs = cat.refs || [];
+  if (refs.length === 0) {
+    dom.quickRefBody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:var(--text-light);padding:20px;">暂无参考数据</td></tr>';
+    return;
+  }
+
+  refs.forEach(r => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${r[0]}</td><td>${r[1]}</td><td>${r[2] || ''}</td>`;
+    dom.quickRefBody.appendChild(tr);
+  });
+}
+
+function updateTempExtra() {
+  const cat = catMap[state.categoryId];
+  if (cat.isHumidity) {
+    dom.tempExtra.classList.add('visible');
+  } else {
+    dom.tempExtra.classList.remove('visible');
+  }
+}
+
+function updateApiStatus() {
+  const cat = catMap[state.categoryId];
+  if (!cat.isCurrency) {
+    dom.apiStatusArea.innerHTML = '';
+    return;
+  }
+
+  if (state.ratesLoading) {
+    dom.apiStatusArea.innerHTML = '<span class="api-status loading"><span class="spinner"></span>正在获取实时汇率...</span>';
+    return;
+  }
+
+  if (state.ratesLoaded) {
+    let label = '';
+    let cls = 'success';
+    const timeStr = state.ratesTime ? new Date(state.ratesTime).toLocaleString('zh-CN') : '';
+
+    if (state.ratesSource === 'api') {
+      label = '✅ 实时汇率';
+      if (timeStr) label += ' · ' + timeStr;
+    } else if (state.ratesSource === 'cache') {
+      label = '✅ 缓存汇率';
+      if (timeStr) label += ' · ' + timeStr;
+    } else if (state.ratesSource === 'expired-cache') {
+      label = '⚠️ 缓存已过期，网络不可用';
+      cls = 'error';
+    } else if (state.ratesSource === 'static') {
+      label = '⚠️ 离线固定汇率（仅供参考）';
+      cls = 'error';
+    }
+
+    dom.apiStatusArea.innerHTML = `<span class="api-status ${cls}">${label}</span>
+      <button onclick="fetchCurrencyRates()" style="margin-left:8px;padding:2px 10px;font-size:.75rem;border:1px solid var(--border);border-radius:12px;background:#fff;cursor:pointer;font-family:inherit;" title="重新获取">🔄 刷新</button>`;
+  }
+}
+
+function switchCategory(catId) {
+  state.categoryId = catId;
+  const cat = catMap[catId];
+
+  // Default units
+  if (cat.isHumidity) {
+    state.fromUnit = 'RH';
+    state.toUnit = 'DP';
+  } else if (cat.units.length >= 2) {
+    state.fromUnit = cat.units[0].id;
+    state.toUnit = cat.units[Math.min(2, cat.units.length - 1)].id;
+  }
+
+  // Update UI
+  dom.catTitle.textContent = cat.icon + ' ' + cat.name + '换算';
+  dom.catDesc.textContent = cat.desc;
+  populateUnitSelects();
+  updateTempExtra();
+  updateApiStatus();
+  updateQuickRefs();
+  performConversion();
+
+  // Sidebar active
+  $$('.nav-cat').forEach(b => b.classList.remove('active'));
+  const btn = document.querySelector(`.nav-cat[data-cat="${catId}"]`);
+  if (btn) btn.classList.add('active');
+
+  localStorage.setItem('lastCategory', catId);
+
+  // Refresh animation
+  const card = $('.converter-card');
+  card.classList.remove('fade-in');
+  void card.offsetWidth;
+  card.classList.add('fade-in');
+}
+
+function swapUnits() {
+  const tmp = state.fromUnit;
+  state.fromUnit = state.toUnit;
+  state.toUnit = tmp;
+
+  dom.fromUnit.value = state.fromUnit;
+  dom.toUnit.value = state.toUnit;
+
+  // Set value to result for convenience (only if result is a valid number)
+  const resultVal = parseFloat(dom.toValue.value);
+  if (!isNaN(resultVal) && isFinite(resultVal)) {
+    dom.fromValue.value = dom.toValue.value;
+  }
+
+  performConversion();
+}
+
+/* ============================================
+   Currency API — multi-source with static fallback
+   ============================================ */
+// Static fallback rates (CNY = 1), approx June 2026 — ensures offline functionality
+const STATIC_RATES = {
+  CNY: 1,
+  USD: 0.1476,
+  EUR: 0.1278,
+  JPY: 23.69,
+  GBP: 0.1106,
+  KRW: 223.3,
+  HKD: 1.1565,
+  AUD: 0.2099,
+  CAD: 0.2074,
+  SGD: 0.1897,
+};
+
+const API_ENDPOINTS = [
+  'https://open.er-api.com/v6/latest/CNY',       // free, no key, includes CNY in rates
+  'https://api.frankfurter.app/latest?from=CNY',  // free, no key
+];
+
+state.ratesLoading = false;
+
+async function tryFetchRates(url) {
+  const resp = await fetch(url, { signal: AbortSignal.timeout(8000) });
+  if (!resp.ok) throw new Error('HTTP ' + resp.status);
+  const data = await resp.json();
+  // Normalize: both APIs return { rates: { USD: ..., EUR: ... } }
+  if (!data.rates || typeof data.rates !== 'object') throw new Error('Invalid format');
+  return { CNY: 1, ...data.rates };
+}
+
+async function fetchCurrencyRates() {
+  const CACHE_KEY = 'currencyRates';
+  const CACHE_TIME_KEY = 'currencyRatesTime';
+  const CACHE_TTL = 3600000; // 1 hour
+
+  // 1. If fresh cache exists, use it immediately, then refresh in background
+  const cachedRates = localStorage.getItem(CACHE_KEY);
+  const cachedTime = localStorage.getItem(CACHE_TIME_KEY);
+  if (cachedRates && cachedTime) {
+    const elapsed = Date.now() - parseInt(cachedTime);
+    if (elapsed < CACHE_TTL) {
+      state.currencyRates = JSON.parse(cachedRates);
+      state.ratesLoaded = true;
+      state.ratesTime = parseInt(cachedTime);
+      state.ratesSource = 'cache';
+      updateApiStatus();
+      if (state.categoryId === 'currency') performConversion();
+      // Background refresh if cache is older than 10 minutes
+      if (elapsed > 600000) refreshRatesInBackground();
+      return;
+    }
+  }
+
+  // 2. No fresh cache — use static rates immediately so converter works
+  state.currencyRates = { ...STATIC_RATES };
+  state.ratesLoaded = true;
+  state.ratesSource = 'static';
+  state.ratesTime = null;
+  updateApiStatus();
+  if (state.categoryId === 'currency') performConversion();
+
+  // 3. Also try expired cache (better than static)
+  if (cachedRates) {
+    try {
+      const parsed = JSON.parse(cachedRates);
+      if (parsed && parsed.CNY) {
+        state.currencyRates = parsed;
+        state.ratesSource = 'expired-cache';
+        state.ratesTime = cachedTime ? parseInt(cachedTime) : null;
+        updateApiStatus();
+        if (state.categoryId === 'currency') performConversion();
+      }
+    } catch(e) { /* ignore corrupt cache */ }
+  }
+
+  // 4. Fetch live rates in background
+  await refreshRatesInBackground();
+}
+
+async function refreshRatesInBackground() {
+  const CACHE_KEY = 'currencyRates';
+  const CACHE_TIME_KEY = 'currencyRatesTime';
+
+  state.ratesLoading = true;
+  updateApiStatus();
+
+  let rates = null;
+
+  for (const url of API_ENDPOINTS) {
+    try {
+      rates = await tryFetchRates(url);
+      break;
+    } catch (e) {
+      console.warn('Currency API failed:', url, e.message);
+    }
+  }
+
+  state.ratesLoading = false;
+
+  if (rates) {
+    state.currencyRates = rates;
+    state.ratesLoaded = true;
+    state.ratesSource = 'api';
+    state.ratesTime = Date.now();
+    localStorage.setItem(CACHE_KEY, JSON.stringify(rates));
+    localStorage.setItem(CACHE_TIME_KEY, String(Date.now()));
+    updateApiStatus();
+    if (state.categoryId === 'currency') performConversion();
+  } else {
+    // Keep current (static or expired-cache) rates
+    updateApiStatus();
+  }
+}
+
+/* ============================================
+   Event Binding
+   ============================================ */
+function buildSidebar() {
+  dom.sidebarNav.innerHTML = '';
+  CATEGORIES.forEach(cat => {
+    const btn = document.createElement('button');
+    btn.className = 'nav-cat';
+    btn.dataset.cat = cat.id;
+    btn.innerHTML = `<span class="nav-icon">${cat.icon}</span>${cat.name}`;
+    btn.addEventListener('click', () => {
+      switchCategory(cat.id);
+      closeSidebar();
+    });
+    dom.sidebarNav.appendChild(btn);
+  });
+}
+
+function closeSidebar() {
+  dom.sidebar.classList.remove('open');
+  dom.sidebarOverlay.classList.remove('visible');
+}
+
+function openSidebar() {
+  dom.sidebar.classList.add('open');
+  dom.sidebarOverlay.classList.add('visible');
+}
+
+function bindEvents() {
+  dom.fromValue.addEventListener('input', performConversion);
+  dom.fromUnit.addEventListener('change', () => {
+    state.fromUnit = dom.fromUnit.value;
+    performConversion();
+  });
+  dom.toUnit.addEventListener('change', () => {
+    state.toUnit = dom.toUnit.value;
+    performConversion();
+  });
+  dom.swapBtn.addEventListener('click', swapUnits);
+  dom.tempInput.addEventListener('input', performConversion);
+
+  // Mobile menu
+  dom.menuBtn.addEventListener('click', openSidebar);
+  dom.sidebarOverlay.addEventListener('click', closeSidebar);
+
+  // Keyboard: Escape closes sidebar
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeSidebar();
+  });
+}
+
+/* ============================================
+   Init
+   ============================================ */
+function init() {
+  buildSidebar();
+  bindEvents();
+
+  // Ensure currency rates are available before first category switch
+  state.currencyRates = { ...STATIC_RATES };
+  state.ratesLoaded = true;
+  state.ratesSource = 'static';
+
+  switchCategory(state.categoryId);
+  fetchCurrencyRates();  // async — updates to live rates in background
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+
+</body>
+</html>
