@@ -729,17 +729,19 @@ const CATEGORIES = [
   },
   {
     id: 'pressure', icon: '💨', name: '压力',
-    desc: '帕斯卡、巴、大气压、毫米汞柱、PSI等压力单位换算',
+    desc: '帕斯卡、兆帕、巴、大气压、毫米汞柱、PSI等压力单位换算',
     baseUnit: 'Pa',
     units: [
       { id: 'Pa', name: '帕斯卡', symbol: 'Pa', factor: 1 },
       { id: 'kPa', name: '千帕', symbol: 'kPa', factor: 1000 },
+      { id: 'MPa', name: '兆帕', symbol: 'MPa', factor: 1000000 },
       { id: 'bar', name: '巴', symbol: 'bar', factor: 100000 },
       { id: 'atm', name: '标准大气压', symbol: 'atm', factor: 101325 },
       { id: 'mmHg', name: '毫米汞柱', symbol: 'mmHg', factor: 133.322 },
       { id: 'psi', name: '磅/平方英寸', symbol: 'psi', factor: 6894.76 },
     ],
     refs: [
+      ['1 MPa', '1000 kPa = 10 bar', '工程常用'],
       ['1 atm', '101.325 kPa = 760 mmHg', '标准大气压'],
       ['1 bar', '100 kPa ≈ 0.987 atm', ''],
       ['1 psi', '6.895 kPa', ''],
